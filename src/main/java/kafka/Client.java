@@ -11,7 +11,7 @@ import kafka.protocol.ProtocolException;
 import kafka.protocol.Request;
 import kafka.protocol.Response;
 
-public class Client {
+public class Client implements Runnable {
   private final InputStream in;
   private final OutputStream out;
   private final ExchangeMapper exchangeMapper;
@@ -20,6 +20,13 @@ public class Client {
     this.in = in;
     this.out = out;
     this.exchangeMapper = exchangeMapper;
+  }
+
+  @Override
+  public void run() {
+    while (true) {
+      exchange();
+    }
   }
 
   public void exchange() {

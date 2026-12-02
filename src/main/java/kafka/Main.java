@@ -15,10 +15,8 @@ public class Main {
 
     try (ServerSocket serverSocket = createServerSocket(PORT)) {
       try (Socket clientSocket = serverSocket.accept()) {
-        Client client =
-            new Client(
-                clientSocket.getInputStream(), clientSocket.getOutputStream(), exchangeMapper);
-        client.exchange();
+        new Client(clientSocket.getInputStream(), clientSocket.getOutputStream(), exchangeMapper)
+            .run();
       }
     }
   }
