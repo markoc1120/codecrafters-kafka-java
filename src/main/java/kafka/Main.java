@@ -4,23 +4,22 @@ import java.io.IOException;
 import java.net.InetSocketAddress;
 import java.net.ServerSocket;
 import java.net.Socket;
-import kafka.protocol.RequestHeader;
+import kafka.protocol.ExchangeMapper;
 
 public class Main {
   private static final int PORT = 9092;
 
   static void main(String[] args) throws IOException {
     System.err.println("Logs from your program will appear here!");
-    try (ServerSocket serverSocket = createServerSocket(PORT)) {
-      serve(serverSocket);
-    }
-  }
+    ExchangeMapper exchangeMapper = new ExchangeMapper();
 
-  static void serve(ServerSocket serverSocket) throws IOException {
-    try (Socket clientSocket = serverSocket.accept()) {
-      Client client = new Client(clientSocket);
-      RequestHeader header = client.readRequest();
-      client.writeResponse(header);
+    try (ServerSocket serverSocket = createServerSocket(PORT)) {
+      try (Socket clientSocket = serverSocket.accept()) {
+        Client client =
+            new Client(
+                clientSocket.getInputStream(), clientSocket.getOutputStream(), exchangeMapper);
+        client.exchange();
+      }
     }
   }
 
